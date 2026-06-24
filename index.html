@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صانع الريلز الذكي 🎬</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #eee;
+}
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.header {
+    background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+    padding: 30px;
+    text-align: center;
+}
+.header h1 { font-size: 2em; margin-bottom: 8px; }
+.header p { font-size: 0.95em; opacity: 0.85; }
+.tabs {
+    display: flex;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.tab {
+    flex: 1;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    font-size: 15px;
+    color: #aaa;
+}
+.tab.active {
+    background: rgba(255,255,255,0.1);
+    color: #e94560;
+    border-bottom: 3px solid #e94560;
+}
+.tab-content { display: none; padding: 30px; }
+.tab-content.active { display: block; }
+.form-group { margin-bottom: 20px; }
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #ccc;
+    font-size: 14px;
+}
+input[type="text"], input[type="file"], input[type="number"],
+input[type="color"], select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    background: rgba(255,255,255,0.08);
+    color: #eee;
+    transition: border-color 0.3s;
+}
+input:focus, select:focus {
+    outline: none;
+    border-color: #e94560;
+    background: rgba(255,255,255,0.12);
+}
+select option { background: #1a1a2e; color: #eee; }
+.btn {
+    background: linear-gradient(135deg, #e94560 0%, #c23152 100%);
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    font-family: inherit;
+}
+.btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(233,69,96,0.5);
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.progress-container { margin: 20px 0; display: none; }
+.progress-bar {
+    width: 100%;
+    height: 30px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e94560, #ff6b6b);
+    transition: width 0.4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+    min-width: 40px;
+}
+.progress-text {
+    text-align: center;
+    margin-top: 10px;
+    color: #aaa;
+    font-size: 14px;
+}
+.steps {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.step {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #666;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.3s;
+}
+.step.active { color: #e94560; background: rgba(233,69,96,0.1); font-weight: bold; }
+.step.done { color: #4caf50; background: rgba(76,175,80,0.1); }
+.step.done::before { content: "✓ "; }
+.step.active::before { content: "⟳ "; }
+.result {
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(76,175,80,0.1);
+    border-radius: 12px;
+    border: 1px solid rgba(76,175,80,0.3);
+    display: none;
+}
+.result h3 { color: #4caf50; margin-bottom: 15px; }
+.result video {
+    width: 100%;
+    max-width: 320px;
+    margin: 15px auto;
+    display: block;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+.download-btn {
+    display: block;
+    text-align: center;
+    background: linear-gradient(135deg, #4caf50, #2e7d32);
+    color: white;
+    padding: 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+    margin-top: 12px;
+}
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.alert-info { background: rgba(33,150,243,0.15); border-right: 3px solid #2196f3; color: #90caf9; }
+.alert-warn { background: rgba(255,152,0,0.15); border-right: 3px solid #ff9800; color: #ffcc80; }
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+.preview-box {
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 12px;
+    text-align: center;
+}
+.preview-box canvas {
+    max-width: 240px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+}
+.logo-preview {
+    max-width: 120px;
+    max-height: 120px;
+    margin-top: 8px;
+    border-radius: 6px;
+    border: 1px dashed rgba(255,255,255,0.3);
+    padding: 4px;
+    display: none;
+}
+.info-card {
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 12px;
+    border-right: 3px solid #e94560;
+}
+.info-card h4 { color: #e94560; margin-bottom: 8px; }
+.info-card p { color: #aaa; line-height: 1.7; font-size: 13px; }
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    flex-direction: column;
+    color: white;
+}
+.spinner {
+    width: 50px; height: 50px;
+    border: 4px solid rgba(255,255,255,0.2);
+    border-top-color: #e94560;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#processingCanvas { display: none; }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText">جاري التحميل...</div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1>🎬 صانع الريلز الذكي</h1>
+        <p>تحويل فيديو طويل → ريلز 9:16 احترافي | كابشن كراوك + صوت + شعار</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('create',this)">🎬 إنشاء</div>
+        <div class="tab" onclick="switchTab('settings',this)">⚙️ الهوية</div>
+        <div class="tab" onclick="switchTab('about',this)">ℹ️ حول</div>
+    </div>
+
+    <!-- تاب الإنشاء -->
+    <div id="create-tab" class="tab-content active">
+        <div class="alert alert-info">
+            💡 ارفع فيديو ← تحليل الصوت ← اختيار أفضل مقطع ← كابشن كراوك عربي/إنجليزي ← ريلز 9:16 مع صوت
+        </div>
+
+        <div class="form-group">
+            <label>📹 الفيديو</label>
+            <input type="file" id="videoInput" accept="video/*">
+        </div>
+
+        <div class="form-group">
+            <label>⏱️ مدة الريلز (ثانية)</label>
+            <input type="number" id="duration" value="35" min="15" max="60">
+        </div>
+
+        <div class="form-group">
+            <label>🌐 لغة الكابشن</label>
+            <select id="captionLang">
+                <option value="ar">العربية</option>
+                <option value="en">الإنجليزية</option>
+                <option value="auto">كشف تلقائي</option>
+            </select>
+        </div>
+
+        <button class="btn" id="processBtn" onclick="startProcess()">🚀 ابدأ الإنتاج</button>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width:0%">0%</div>
+            </div>
+            <div class="progress-text" id="progressText">جاري التحضير...</div>
+            <div class="steps">
+                <div class="step" id="s1">تحميل نماذج الذكاء الاصطناعي</div>
+                <div class="step" id="s2">تحليل الصوت وتحويله لنص</div>
+                <div class="step" id="s3">اختيار أفضل مقطع</div>
+                <div class="step" id="s4">معالجة الفيديو وإضافة الكابشن</div>
+                <div class="step" id="s5">تصدير الملف النهائي</div>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>✅ اكتمل الريلز!</h3>
+            <div id="analysisInfo" style="color:#aaa;font-size:13px;margin-bottom:10px;"></div>
+            <video id="outputVideo" controls playsinline></video>
+            <a id="downloadLink" class="download-btn" download="reel.webm">⬇️ تحميل الريلز</a>
+        </div>
+    </div>
+
+    <!-- تاب الإعدادات -->
+    <div id="settings-tab" class="tab-content">
+        <div class="alert alert-warn">
+            ⚙️ خصص هويتك البصرية — تُحفظ تلقائياً
+        </div>
+
+        <div class="settings-grid">
+            <div class="form-group">
+                <label>📛 اسم العلامة التجارية (يظهر مع الشعار)</label>
+                <input type="text" id="brandName" value="ZK Edits">
+            </div>
+
+            <div class="form-group">
+                <label>🖼️ الشعار</label>
+                <input type="file" id="logoInput" accept="image/*">
+                <img id="logoPreview" class="logo-preview">
+            </div>
+
+            <div class="form-group">
+                <label>🎨 لون خلفية الكابشن</label>
+                <input type="color" id="captionBg" value="#e94560">
+            </div>
+
+            <div class="form-group">
+                <label>✏️ لون نص الكابشن</label>
+                <input type="color" id="captionColor" value="#ffffff">
+            </div>
+
+            <div class="form-group">
+                <label>📏 حجم خط الكابشن</label>
+                <input type="number" id="captionSize" value="52" min="30" max="90">
+            </div>
+
+            <div class="form-group">
+                <label>📍 موقع الكابشن</label>
+                <select id="captionPos">
+                    <option value="bottom">أسفل</option>
+                    <option value="center">وسط</option>
+                    <option value="top">أعلى</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>📐 موقع الشعار + الاسم</label>
+                <select id="logoPos">
+                    <option value="top-right">أعلى يمين</option>
+                    <option value="top-left">أعلى يسار</option>
+                    <option value="bottom-right">أسفل يمين</option>
+                    <option value="bottom-left">أسفل يسار</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>📏 حجم الشعار</label>
+                <input type="number" id="logoSize" value="70" min="40" max="150">
+            </div>
+        </div>
+
+        <button class="btn" onclick="saveSettings()">💾 حفظ</button>
+
+        <div class="preview-box">
+            <p style="color:#aaa;margin-bottom:12px;">معاينة</p>
+            <canvas id="previewCanvas" width="405" height="720"></canvas>
+        </div>
+    </div>
+
+    <!-- تاب حول -->
+    <div id="about-tab" class="tab-content">
+        <div class="info-card">
+            <h4>🔒 خصوصية كاملة</h4>
+            <p>كل المعالجة تتم في متصفحك — لا يُرفع أي فيديو لأي سيرفر</p>
+        </div>
+        <div class="info-card">
+            <h4>🧠 التقنيات</h4>
+            <p>• Whisper AI: تحويل صوت → نص<br>
+            • MediaPipe: تتبع الوجه<br>
+            • Canvas + MediaRecorder: معالجة وتصدير الفيديو</p>
+        </div>
+        <div class="info-card">
+            <h4>💡 نصائح</h4>
+            <p>• فيديو بصوت واضح = كابشن أدق<br>
+            • شعار PNG شفاف = أجمل<br>
+            • الكابشن كراوك = كلمة كلمة بالتوقيت الصح</p>
+        </div>
+    </div>
+</div>
+
+<canvas id="processingCanvas"></canvas>
+
+<script type="module">
+// ==================== الإعدادات ====================
+let settings = {
+    brandName: 'ZK Edits',
+    captionBg: '#e94560',
+    captionColor: '#ffffff',
+    captionSize: 52,
+    captionPos: 'bottom',
+    logoPos: 'top-right',
+    logoSize: 70
+};
+let logoImage = null;
+let whisperPipeline = null;
+let faceDetector = null;
+
+// تصدير للـ HTML onclick
+window.switchTab = switchTab;
+window.saveSettings = saveSettings;
+window.startProcess = startProcess;
+
+// ==================== تحميل الإعدادات ====================
+window.addEventListener('load', () => {
+    const saved = localStorage.getItem('reelSettings_v2');
+    if (saved) { settings = { ...settings, ...JSON.parse(saved) }; applyUI(); }
+
+    const savedLogo = localStorage.getItem('reelLogo_v2');
+    if (savedLogo) {
+        logoImage = new Image();
+        logoImage.src = savedLogo;
+        document.getElementById('logoPreview').src = savedLogo;
+        document.getElementById('logoPreview').style.display = 'block';
+    }
+    updatePreview();
+
+    document.getElementById('logoInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            logoImage = new Image();
+            logoImage.onload = () => {
+                localStorage.setItem('reelLogo_v2', ev.target.result);
+                document.getElementById('logoPreview').src = ev.target.result;
+                document.getElementById('logoPreview').style.display = 'block';
+                updatePreview();
+            };
+            logoImage.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    ['brandName','captionBg','captionColor','captionSize','captionPos','logoPos','logoSize']
+        .forEach(id => document.getElementById(id)?.addEventListener('input', updatePreview));
+});
+
+function applyUI() {
+    document.getElementById('brandName').value = settings.brandName;
+    document.getElementById('captionBg').value = settings.captionBg;
+    document.getElementById('captionColor').value = settings.captionColor;
+    document.getElementById('captionSize').value = settings.captionSize;
+    document.getElementById('captionPos').value = settings.captionPos;
+    document.getElementById('logoPos').value = settings.logoPos;
+    document.getElementById('logoSize').value = settings.logoSize;
+}
+
+function switchTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(name + '-tab').classList.add('active');
+    if (name === 'settings') updatePreview();
+}
+
+function saveSettings() {
+    settings = {
+        brandName: document.getElementById('brandName').value,
+        captionBg: document.getElementById('captionBg').value,
+        captionColor: document.getElementById('captionColor').value,
+        captionSize: parseInt(document.getElementById('captionSize').value),
+        captionPos: document.getElementById('captionPos').value,
+        logoPos: document.getElementById('logoPos').value,
+        logoSize: parseInt(document.getElementById('logoSize').value)
+    };
+    localStorage.setItem('reelSettings_v2', JSON.stringify(settings));
+    updatePreview();
+    alert('✅ تم الحفظ!');
+}
+
+// ==================== المعاينة ====================
+function getLiveSettings() {
+    return {
+        brandName: document.getElementById('brandName')?.value || settings.brandName,
+        captionBg: document.getElementById('captionBg')?.value || settings.captionBg,
+        captionColor: document.getElementById('captionColor')?.value || settings.captionColor,
+        captionSize: parseInt(document.getElementById('captionSize')?.value) || settings.captionSize,
+        captionPos: document.getElementById('captionPos')?.value || settings.captionPos,
+        logoPos: document.getElementById('logoPos')?.value || settings.logoPos,
+        logoSize: parseInt(document.getElementById('logoSize')?.value) || settings.logoSize
+    };
+}
+
+function updatePreview() {
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const s = getLiveSettings();
+
+    // خلفية
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, '#1a1a2e');
+    grad.addColorStop(1, '#0f3460');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // وجه تجريبي
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.beginPath();
+    ctx.ellipse(canvas.width/2, canvas.height*0.35, 70, 90, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    drawBrandBadge(ctx, canvas, s);
+    drawKaraokeCaption(ctx, canvas, 'هذا مثال على الكابشن', [], 0, s);
+}
+
+// ==================== رسم الشعار + الاسم ====================
+function drawBrandBadge(ctx, canvas, s) {
+    const scale = canvas.width / 1080;
+    const logoSz = s.logoSize * scale;
+    const margin = 25 * scale;
+    const pos = s.logoPos;
+
+    let x, y;
+    if (pos === 'top-right') { x = canvas.width - margin; y = margin; }
+    else if (pos === 'top-left') { x = margin; y = margin; }
+    else if (pos === 'bottom-right') { x = canvas.width - margin; y = canvas.height - margin; }
+    else { x = margin; y = canvas.height - margin; }
+
+    const anchorRight = pos.includes('right');
+    const anchorBottom = pos.includes('bottom');
+
+    // خلفية البادج
+    const fontSize = Math.max(14, logoSz * 0.28);
+    ctx.font = `bold ${fontSize}px Arial`;
+    const textW = ctx.measureText(s.brandName).width;
+    const badgeH = logoSz * 0.45;
+    const badgeW = (logoImage ? logoSz : 0) + textW + 20 * scale;
+
+    let bx = anchorRight ? x - badgeW : x;
+    let by = anchorBottom ? y - badgeH : y;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    roundRect(ctx, bx - 6*scale, by - 6*scale, badgeW + 12*scale, badgeH + 12*scale, 8*scale);
+    ctx.fill();
+
+    // الشعار
+    let logoX = bx;
+    if (logoImage) {
+        const aspect = logoImage.width / logoImage.height;
+        const lw = logoSz * 0.4 * aspect;
+        const lh = logoSz * 0.4;
+        ctx.globalAlpha = 0.95;
+        ctx.drawImage(logoImage, logoX, by, lw, lh);
+        ctx.globalAlpha = 1;
+        logoX += lw + 8 * scale;
+    }
+
+    // الاسم
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `bold ${fontSize}px Arial`;
+    ctx.textBaseline = 'top';
+    ctx.fillText(s.brandName, logoX, by + (badgeH - fontSize) / 2);
+    ctx.textBaseline = 'alphabetic';
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+}
+
+// ==================== الكابشن كراوك ====================
+function drawKaraokeCaption(ctx, canvas, fullText, words, currentTime, s) {
+    if (!fullText || fullText.trim() === '') return;
+    const scale = canvas.width / 1080;
+    const fontSize = s.captionSize * scale;
+
+    let y;
+    if (s.captionPos === 'bottom') y = canvas.height - 160 * scale;
+    else if (s.captionPos === 'top') y = 120 * scale;
+    else y = canvas.height / 2;
+
+    ctx.font = `bold ${fontSize}px 'Arial', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const padding = 18 * scale;
+    const x = canvas.width / 2;
+
+    // خلفية
+    const metrics = ctx.measureText(fullText);
+    const tw = metrics.width;
+    const rgb = hexToRgb(s.captionBg);
+
+    ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},0.82)`;
+    roundRect(ctx, x - tw/2 - padding, y - fontSize/2 - padding*0.6, tw + padding*2, fontSize + padding*1.2, 8*scale);
+    ctx.fill();
+
+    // إذا في كراوك، لوّن الكلمات
+    if (words && words.length > 0) {
+        let xPos = x - tw / 2;
+        for (const w of words) {
+            const wMetrics = ctx.measureText(w.text + ' ');
+            const highlighted = currentTime >= (w.start || 0);
+            ctx.fillStyle = highlighted ? '#FFD700' : s.captionColor;
+            ctx.textAlign = 'right';
+            ctx.fillText(w.text + ' ', xPos + wMetrics.width, y);
+            ctx.textAlign = 'center';
+            xPos += wMetrics.width;
+        }
+    } else {
+        ctx.fillStyle = s.captionColor;
+        ctx.fillText(fullText, x, y);
+    }
+
+    ctx.textBaseline = 'alphabetic';
+}
+
+function hexToRgb(hex) {
+    hex = hex.replace('#', '');
+    return {
+        r: parseInt(hex.substr(0,2),16),
+        g: parseInt(hex.substr(2,2),16),
+        b: parseInt(hex.substr(4,2),16)
+    };
+}
+
+// ==================== تحميل النماذج ====================
+async function loadModels() {
+    showLoading('جاري تحميل Whisper...');
+    const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3/dist/transformers.min.js');
+    whisperPipeline = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-tiny', {
+        dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }
+    });
+
+    updateLoading('جاري تحميل MediaPipe...');
+    const { FilesetResolver, FaceDetector } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    faceDetector = await FaceDetector.createFromOptions(vision, {
+        baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+            delegate: 'GPU'
+        },
+        runningMode: 'IMAGE',
+        minDetectionConfidence: 0.5
+    });
+    hideLoading();
+}
+
+// ==================== استخراج الصوت ====================
+async function extractAudio(file) {
+    const ac = new AudioContext();
+    const ab = await file.arrayBuffer();
+    const decoded = await ac.decodeAudioData(ab);
+    const sr = 16000;
+    const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * sr), sr);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start();
+    const rendered = await offline.startRendering();
+    return rendered.getChannelData(0);
+}
+
+// ==================== تحليل أفضل مقطع ====================
+function findBestWindow(chunks, targetDur, totalDur) {
+    if (!chunks || chunks.length < 3) return { start: 0, end: Math.min(targetDur, totalDur), segments: chunks || [] };
+
+    let best = null, bestScore = -1;
+
+    for (let s = 0; s + targetDur <= totalDur; s += 2) {
+        const e = s + targetDur;
+        const segs = chunks.filter(c => (c.timestamp[0] || 0) >= s && (c.timestamp[0] || 0) < e);
+        if (segs.length < 2) continue;
+
+        const text = segs.map(c => c.text).join(' ');
+        let score = segs.length * 3;
+        score += (text.match(/[؟?!]/g) || []).length * 12;
+        score += (text.match(/\d+/g) || []).length * 4;
+        const pw = ['أفضل','سر','مهم','أول','الآن','best','secret','now','why','how'];
+        pw.forEach(w => { if (text.toLowerCase().includes(w)) score += 8; });
+
+        if (score > bestScore) {
+            bestScore = score;
+            best = { start: s, end: e, score, segments: segs };
+        }
+    }
+
+    return best || { start: 0, end: Math.min(targetDur, totalDur), score: 0, segments: chunks.slice(0, 15) };
+}
+
+// ==================== المعالجة الرئيسية ====================
+async function startProcess() {
+    const file = document.getElementById('videoInput').files[0];
+    if (!file) { alert('❌ اختر فيديو أولاً'); return; }
+
+    const targetDur = parseInt(document.getElementById('duration').value);
+    const lang = document.getElementById('captionLang').value;
+    const btn = document.getElementById('processBtn');
+    btn.disabled = true;
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('progressContainer').style.display = 'block';
+
+    try {
+        // خطوة 1: تحميل النماذج
+        setStep(1);
+        setProgress(5, 'تحميل النماذج...');
+        if (!whisperPipeline || !faceDetector) await loadModels();
+        doneStep(1);
+
+        // خطوة 2: الصوت → نص
+        setStep(2);
+        setProgress(15, 'استخراج الصوت وتحويله لنص...');
+        const audio = await extractAudio(file);
+
+        const videoUrl = URL.createObjectURL(file);
+        const vid = document.createElement('video');
+        vid.src = videoUrl;
+        vid.muted = true;
+        await new Promise(r => { vid.onloadedmetadata = r; vid.load(); });
+
+        const result = await whisperPipeline(audio, {
+            chunk_length_s: 30,
+            stride_length_s: 5,
+            language: lang === 'auto' ? null : lang,
+            return_timestamps: 'word'
+        });
+
+        setProgress(40, 'تم تحليل الصوت ✓');
+        doneStep(2);
+
+        // خطوة 3: أفضل مقطع
+        setStep(3);
+        setProgress(45, 'اختيار أفضل مقطع...');
+        const chunks = result.chunks || [];
+        const best = findBestWindow(chunks, targetDur, vid.duration);
+        setProgress(52, `المقطع: ${best.start.toFixed(1)}s ← ${best.end.toFixed(1)}s`);
+        doneStep(3);
+
+        // خطوة 4: معالجة الفريمات
+        setStep(4);
+        setProgress(55, 'معالجة الفيديو...');
+
+        const canvas = document.getElementById('processingCanvas');
+        canvas.width = 1080;
+        canvas.height = 1920;
+        const ctx = canvas.getContext('2d');
+
+        // إعداد الصوت
+        const audioCtx = new AudioContext();
+        const vidSrc = audioCtx.createMediaElementSource(vid);
+        const audioDest = audioCtx.createMediaStreamDestination();
+        vidSrc.connect(audioDest);
+        vidSrc.connect(audioCtx.destination);
+
+        // stream
+        const videoStream = canvas.captureStream(30);
+        audioDest.stream.getAudioTracks().forEach(t => videoStream.addTrack(t));
+
+        // اختيار أفضل codec
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+            ? 'video/webm;codecs=vp9,opus'
+            : 'video/webm';
+
+        const recorder = new MediaRecorder(videoStream, { mimeType, videoBitsPerSecond: 6000000 });
+        const chunks2 = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks2.push(e.data); };
+
+        const done = new Promise(r => { recorder.onstop = () => r(new Blob(chunks2, { type: mimeType })); });
+
+        // الانتقال لبداية المقطع
+        vid.currentTime = best.start;
+        await new Promise(r => { vid.onseeked = r; });
+
+        recorder.start(100);
+        vid.play();
+
+        const fps = 30;
+        const frameDur = 1 / fps;
+        let curTime = best.start;
+        let lastFaceX = null;
+        const totalFrames = Math.floor((best.end - best.start) * fps);
+        let frameIdx = 0;
+
+        const s = { ...settings };
+
+        while (curTime < best.end) {
+            // كشف الوجه
+            const tempC = document.createElement('canvas');
+            tempC.width = vid.videoWidth;
+            tempC.height = vid.videoHeight;
+            const tc = tempC.getContext('2d');
+            tc.drawImage(vid, 0, 0);
+
+            let faceX = lastFaceX ?? (vid.videoWidth / 2);
+            try {
+                const det = faceDetector.detect(tempC);
+                if (det.detections?.length > 0) {
+                    const big = det.detections.reduce((m, d) =>
+                        d.boundingBox.width * d.boundingBox.height > m.boundingBox.width * m.boundingBox.height ? d : m
+                    );
+                    const cx = big.boundingBox.originX + big.boundingBox.width / 2;
+                    faceX = lastFaceX === null ? cx : lastFaceX * 0.75 + cx * 0.25;
+                }
+            } catch(e) {}
+            lastFaceX = faceX;
+
+            // قص 9:16
+            const ratio = 1080 / 1920;
+            let cw = Math.floor(vid.videoHeight * ratio);
+            cw = Math.min(cw, vid.videoWidth);
+            let cx2 = Math.floor(faceX - cw / 2);
+            cx2 = Math.max(0, Math.min(cx2, vid.videoWidth - cw));
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 1080, 1920);
+            ctx.drawImage(vid, cx2, 0, cw, vid.videoHeight, 0, 0, 1080, 1920);
+
+            // الكابشن الكراوك
+            const relTime = curTime - best.start;
+            const activeSeg = best.segments.find(sg => {
+                const st = sg.timestamp[0] || 0;
+                const en = sg.timestamp[1] || (st + 3);
+                return relTime >= st && relTime < en;
+            });
+
+            if (activeSeg) {
+                // كراوك بالكلمات إذا متاحة
+                const wordSegs = result.chunks?.filter(c =>
+                    c.timestamp[0] >= (activeSeg.timestamp[0] + best.start) &&
+                    c.timestamp[0] < (activeSeg.timestamp[1] || activeSeg.timestamp[0] + 3) + best.start
+                ) || [];
+
+                if (wordSegs.length > 1) {
+                    const kWords = wordSegs.map(w => ({
+                        text: w.text.trim(),
+                        start: (w.timestamp[0] || 0) - best.start
+                    }));
+                    drawKaraokeCaption(ctx, canvas, activeSeg.text.trim(), kWords, relTime, s);
+                } else {
+                    drawKaraokeCaption(ctx, canvas, activeSeg.text.trim(), [], relTime, s);
+                }
+            }
+
+            // الشعار + الاسم
+            drawBrandBadge(ctx, canvas, s);
+
+            frameIdx++;
+            if (frameIdx % 60 === 0) {
+                const pct = 55 + (frameIdx / totalFrames) * 35;
+                setProgress(pct, `فريم ${frameIdx}/${totalFrames}...`);
+            }
+
+            curTime += frameDur;
+            if (curTime < best.end) {
+                vid.currentTime = curTime;
+                await new Promise(r => setTimeout(r, 30));
+            }
+        }
+
+        vid.pause();
+        recorder.stop();
+        doneStep(4);
+
+        // خطوة 5: تصدير
+        setStep(5);
+        setProgress(93, 'جاري التصدير...');
+        const blob = await done;
+
+        const url = URL.createObjectURL(blob);
+        document.getElementById('outputVideo').src = url;
+        document.getElementById('downloadLink').href = url;
+        document.getElementById('downloadLink').download = 'reel.webm';
+
+        const info = best.segments.map(s => s.text).join(' ');
+        document.getElementById('analysisInfo').innerHTML =
+            `⏱ ${best.start.toFixed(1)}s → ${best.end.toFixed(1)}s | 🎯 درجة: ${best.score} | 📝 "${info.substring(0,120)}..."`;
+
+        setProgress(100, '✅ اكتمل!');
+        doneStep(5);
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+
+    } catch(err) {
+        alert('❌ خطأ: ' + err.message);
+        console.error(err);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+// ==================== مساعدات ====================
+function setProgress(pct, text) {
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressFill').textContent = Math.round(pct) + '%';
+    document.getElementById('progressText').textContent = text;
+}
+
+function setStep(n) {
+    for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById('s' + i);
+        el.classList.remove('active', 'done');
+        if (i < n) el.classList.add('done');
+        else if (i === n) el.classList.add('active');
+    }
+}
+
+function doneStep(n) {
+    document.getElementById('s' + n).classList.remove('active');
+    document.getElementById('s' + n).classList.add('done');
+}
+
+function showLoading(t) {
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    document.getElementById('loadingText').textContent = t;
+}
+
+function updateLoading(t) { document.getElementById('loadingText').textContent = t; }
+function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+</script>
+</body>
+</html>
